@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmacias SIMAN + Salesforce</title>
+
+<!-- Tipografía Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #0070D2;
+    --accent: #00A1E0;
+    --pharmacy-green: #00A859;
+    --bg-dark: #0B132B;
+    --bg-dark-alt: #111D4A;
+    --bg-light: #F8FAFC;
+    --bg-light-alt: #EDF2F7;
+    --text-dark: #0F172A;
+    --text-light: #F8FAFC;
+    --text-muted: #64748B;
+    --card-light: rgba(255, 255, 255, 0.85);
+    --card-dark: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+  body { background-color: var(--bg-light); color: var(--text-dark); line-height: 1.6; overflow-x: hidden; }
+
+  /* Navigation & Progress Bar */
+  .navbar { position: fixed; top: 0; width: 100%; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(0, 0, 0, 0.08); z-index: 1000; }
+  .nav-progress { height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.1s linear; }
+  .nav-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; }
+  .nav-logo { font-weight: 800; font-size: 1.25rem; color: var(--text-dark); }
+  .nav-logo span { color: var(--primary); }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
+  .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-cta { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white !important; padding: 0.6rem 1.4rem; border-radius: 8px; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 112, 210, 0.25); }
+  
+  .nav-burger { display: none; background: none; border: none; cursor: pointer; flex-direction: column; gap: 5px; }
+  .nav-burger span { width: 25px; height: 3px; background-color: var(--text-dark); border-radius: 2px; }
+
+  /* Common Headings & Gradients */
+  .gradient-text { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .section-title { font-size: 2.25rem; font-weight: 800; text-align: center; margin-bottom: 2.5rem; }
+  .dark-section .section-title { color: var(--text-light); }
+  .light-section .section-title { color: var(--text-dark); }
+
+  /* Sections Layout */
+  section { padding: 100px 20px; position: relative; }
+  .light-section { background-color: var(--bg-light); color: var(--text-dark); }
+  .dark-section { background-color: var(--bg-dark); color: var(--text-light); }
+  .alt-light-section { background-color: var(--bg-light-alt); color: var(--text-dark); }
+
+  /* Hero Section */
+  .hero { min-height: 100vh; background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-alt) 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 80px; position: relative; overflow: hidden; }
+  .hero-particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero-content { max-width: 900px; z-index: 2; padding: 0 20px; }
+  .hero h1 { font-size: 3.75rem; font-weight: 900; line-height: 1.1; margin-bottom: 1.5rem; color: white; }
+  .hero-subtitle { font-size: 1.25rem; color: #94A3B8; max-width: 720px; margin: 0 auto; font-weight: 400; }
+  .scroll-indicator { position: absolute; bottom: 30px; font-size: 1.5rem; color: #64748B; animation: bounce 2s infinite; }
+
+  /* Quienes Son (Trayectoria) */
+  .fact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto 2.5rem; }
+  .fact-card { background: white; padding: 2rem; border-radius: 16px; border: 1px solid #E2E8F0; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+  .fact-number { font-size: 2.75rem; font-weight: 900; color: var(--pharmacy-green); margin-bottom: 0.25rem; }
+  .quienes-note { max-width: 900px; margin: 0 auto; text-align: center; font-size: 1.05rem; color: var(--text-muted); background: white; padding: 1.5rem 2rem; border-radius: 12px; border-left: 4px solid var(--primary); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+
+  /* Hook (Tensión) */
+  .hook-content { max-width: 800px; margin: 0 auto; text-align: center; }
+  .hook p { font-size: 1.35rem; color: #94A3B8; line-height: 1.7; font-weight: 300; }
+
+  /* Personas Cards (Glassmorphism) */
+  .persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1100px; margin: 0 auto; }
+  .persona-card { background: white; padding: 2rem; border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 10px 30px rgba(0,0,0,0.04); transition: transform 0.3s ease; }
+  .persona-card:hover { transform: translateY(-5px); }
+  .avatar { width: 56px; height: 56px; border-radius: 14px; background: rgba(0, 112, 210, 0.1); display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 1.25rem; }
+  .persona-card h3 { font-size: 1.2rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.75rem; }
+  .quote { color: var(--text-muted); font-style: italic; font-size: 0.95rem; }
+
+  /* Struggle (Barras de progreso Red -> Green) */
+  .bars-grid { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.75rem; }
+  .bar-item { background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid #E2E8F0; }
+  .bar-label { font-weight: 600; margin-bottom: 0.75rem; color: var(--text-dark); display: flex; justify-content: space-between; }
+  .bar-track { height: 12px; background: #E2E8F0; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #EF4444, #F59E0B, var(--pharmacy-green)); transition: width 1.5s cubic-bezier(0.1, 0.5, 0.1, 1); }
+
+  /* Shift (La Oportunidad) */
+  .shift-intro { text-align: center; max-width: 700px; margin: 0 auto 2.5rem; font-size: 1.1rem; color: #94A3B8; }
+  .shift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+  .shift-card { background: var(--card-dark); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); padding: 2rem; border-radius: 16px; border-top: 4px solid var(--accent); }
+  .shift-card h3 { color: white; margin-bottom: 0.75rem; font-size: 1.25rem; }
+  .shift-card p { color: #94A3B8; font-size: 0.95rem; }
+  .shift-closer { text-align: center; max-width: 800px; margin: 3rem auto 0; font-size: 1.25rem; font-weight: 600; color: white; }
+
+  /* Resolution (Casos de éxito) */
+  .case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+  .case-card { background: white; padding: 2.25rem; border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 10px 30px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; }
+  .case-card h3 { font-size: 1.4rem; color: var(--primary); margin-bottom: 0.75rem; }
+  .case-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .case-card a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; }
+  .case-card a:hover { text-decoration: underline; }
+
+  /* Impact (Métricas animadas) */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; text-align: center; }
+  .stat-item { background: white; padding: 2.5rem 1.5rem; border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+  .stat-number-wrapper { display: flex; justify-content: center; align-items: baseline; }
+  .stat-number { font-size: 3.75rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-suffix { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+  .stat-item p { color: var(--text-muted); font-weight: 500; margin-top: 0.5rem; }
+
+  /* CTA & Modal */
+  .cta-box { text-align: center; max-width: 800px; margin: 0 auto; background: linear-gradient(135deg, var(--bg-dark), var(--bg-dark-alt)); padding: 80px 30px; border-radius: 28px; color: white; border: 1px solid var(--glass-border); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+  .cta-box h2 { color: white; margin-bottom: 2rem; }
+  .cta-button { background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; padding: 1.1rem 3rem; font-size: 1.15rem; font-weight: 700; border-radius: 12px; cursor: pointer; box-shadow: 0 10px 25px rgba(0, 112, 210, 0.4); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .cta-button:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 112, 210, 0.5); }
+
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 19, 43, 0.8); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 2000; opacity: 0; transition: opacity 0.3s ease; }
+  .modal-overlay.active { display: flex; opacity: 1; }
+  .modal-box { background: white; padding: 3rem; border-radius: 24px; max-width: 480px; width: 90%; text-align: center; position: relative; box-shadow: 0 25px 50px rgba(0,0,0,0.25); }
+  .modal-close { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+  .modal-box h3 { font-size: 1.75rem; color: var(--text-dark); margin-bottom: 1rem; }
+  .modal-box p { color: var(--text-muted); margin-bottom: 1.5rem; }
+
+  @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .hero h1 { font-size: 3rem; }
+    .section-title { font-size: 2rem; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; flex-direction: column; padding: 1.5rem; gap: 1rem; border-bottom: 1px solid #E2E8F0; }
+    .nav-links.active { display: flex; }
+    .nav-burger { display: flex; }
+    .hero h1 { font-size: 2.25rem; }
+    .hero-subtitle { font-size: 1rem; }
+    section { padding: 60px 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-progress" id="navProgress"></div>
+  <div class="nav-content">
+    <div class="nav-logo">Farmacias SIMAN <span>+ Salesforce</span></div>
+    <button class="nav-burger" id="navBurger" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#hero">Inicio</a></li>
+      <li><a href="#quienes">Quiénes somos</a></li>
+      <li><a href="#personas">El Reto</a></li>
+      <li><a href="#shift">La Oportunidad</a></li>
+      <li><a href="#resolution">Casos de Éxito</a></li>
+      <li><a href="#impact">Impacto</a></li>
+      <li><a href="#cta" class="nav-cta">Conversemos</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="hero" class="hero">
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content reveal">
+    <h1>Farmacias SIMAN <br><span class="gradient-text">+ Salesforce</span></h1>
+    <p class="hero-subtitle">Más allá de la atención al cliente: una plataforma de crecimiento integral para La Farmacia Completa.</p>
+  </div>
+  <div class="scroll-indicator">↓</div>
+</section>
+
+<!-- Quiénes Son (Fundación y Cobertura) -->
+<section id="quienes" class="light-section">
+  <h2 class="section-title reveal">Un liderazgo construido desde 1958</h2>
+  <div class="fact-grid">
+    <div class="fact-card reveal">
+      <div class="fact-number">277+</div>
+      <p>sucursales operativas en Honduras y Guatemala</p>
+    </div>
+    <div class="fact-card reveal">
+      <div class="fact-number">3,000+</div>
+      <p>colaboradores directos en la región</p>
+    </div>
+    <div class="fact-card reveal">
+      <div class="fact-number">63%</div>
+      <p>del equipo compuesto por talentosas mujeres</p>
+    </div>
+    <div class="fact-card reveal">
+      <div class="fact-number">2</div>
+      <p>centros de distribución nacional (SPS y Tegucigalpa)</p>
+    </div>
+  </div>
+  <div class="quienes-note reveal">
+    Farmacias SIMAN ya recorrió un camino de digitalización notable: ecommerce desde 2016, app móvil con geolocalización y fidelización por QR, y retargeting con Criteo. La oportunidad ahora es conectar todo ese ecosistema en una sola plataforma unificada.
+  </div>
+</section>
+
+<!-- Hook (La tensión) -->
+<section id="hook" class="dark-section hook">
+  <div class="hook-content reveal">
+    <h2 class="section-title">La atención al cliente es solo la punta del iceberg</h2>
+    <p>Con más de 277 sucursales, una app móvil, ecommerce y canal presencial, cada punto de contacto corre el riesgo de hablar un idioma distinto sobre la historia del mismo cliente.</p>
+  </div>
+</section>
+
+<!-- Personas -->
+<section id="personas" class="alt-light-section">
+  <h2 class="section-title reveal">¿Quién vive este reto todos los días?</h2>
+  <div class="persona-grid">
+    <div class="persona-card reveal">
+      <div class="avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
+        </svg>
+      </div>
+      <h3>Gerente de Servicio al Cliente</h3>
+      <p class="quote">"Nuestros clientes esperan respuestas inmediatas, pero hoy la información está dispersa entre sucursales, app y ecommerce."</p>
+    </div>
+    <div class="persona-card reveal">
+      <div class="avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 3v18h18"></path>
+          <path d="M18 17V9"></path>
+          <path d="M13 17V5"></path>
+          <path d="M8 17v-3"></path>
+        </svg>
+      </div>
+      <h3>Director Comercial</h3>
+      <p class="quote">"Necesitamos entender al cliente en cada punto de contacto, no solo cuando hace un reclamo o compra en tienda."</p>
+    </div>
+    <div class="persona-card reveal">
+      <div class="avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+          <path d="M8 21h8"></path>
+          <path d="M12 18v3"></path>
+        </svg>
+      </div>
+      <h3>Director de TI / Transformación</h3>
+      <p class="quote">"Cualquier solución tiene que integrarse con lo que ya tenemos (app, ecommerce, Criteo), sin fricción ni riesgo operacional."</p>
+    </div>
+  </div>
+</section>
+
+<!-- Struggle (Antes) -->
+<section id="struggle" class="light-section">
+  <h2 class="section-title reveal">Lo que está pasando hoy</h2>
+  <div class="bars-grid">
+    <div class="bar-item reveal">
+      <div class="bar-label"><span>Tiempos de respuesta entre canales</span> <span>Lento</span></div>
+      <div class="bar-track"><div class="bar-fill" data-width="85%"></div></div>
+    </div>
+    <div class="bar-item reveal">
+      <div class="bar-label"><span>Información dispersa en sucursales, app y web</span> <span>Alto nivel de fragmentación</span></div>
+      <div class="bar-track"><div class="bar-fill" data-width="78%"></div></div>
+    </div>
+    <div class="bar-item reveal">
+      <div class="bar-label"><span>Visión 360° e historial de tratamientos del paciente</span> <span>Incompleta</span></div>
+      <div class="bar-track"><div class="bar-fill" data-width="92%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Shift (La solución Salesforce) -->
+<section id="shift" class="dark-section">
+  <h2 class="section-title reveal">El cambio: una plataforma, no un parche</h2>
+  <p class="shift-intro reveal">Salesforce conecta cada interacción con el cliente en una infraestructura unificada y escalable:</p>
+  <div class="shift-grid">
+    <div class="shift-card reveal">
+      <h3>Service Cloud</h3>
+      <p>Atención omnicanal rápida y consistente en sucursal física, app móvil y canal digital.</p>
+    </div>
+    <div class="shift-card reveal">
+      <h3>Data Cloud</h3>
+      <p>Visión 360° unificada en tiempo real del historial de compras, recetas y preferencias.</p>
+    </div>
+    <div class="shift-card reveal">
+      <h3>Agentforce</h3>
+      <p>Agentes de IA contextuales que resuelven consultas complejas automáticamente 24/7.</p>
+    </div>
+    <div class="shift-card reveal">
+      <h3>Marketing Cloud</h3>
+      <p>Fidelización inteligente y personalización automatizada complementando a Criteo.</p>
+    </div>
+  </div>
+  <p class="shift-closer reveal">No solo resolvemos tickets: conectamos la experiencia completa de La Farmacia Completa.</p>
+</section>
+
+<!-- Resolution (Casos de Éxito) -->
+<section id="resolution" class="light-section">
+  <h2 class="section-title reveal">Casos de éxito en la industria</h2>
+  <div class="case-grid">
+    <div class="case-card reveal">
+      <div>
+        <h3>Curexa</h3>
+        <p>Farmacia especializada que centralizó su soporte omnicanal, personalizó la atención y habilitó colaboración fluida entre equipos de salud, elevando la experiencia del paciente.</p>
+      </div>
+      <a href="https://penrod.co/resources/salesforce-case-studies/" target="_blank" rel="noopener">Ver estudio de caso ↗</a>
+    </div>
+    <div class="case-card reveal">
+      <div>
+        <h3>Grupo Globo</h3>
+        <p>Logró un incremento del 22% en retención de clientes al implementar Agentforce con inteligencia contextual en comparación con su bot anterior.</p>
+      </div>
+      <a href="https://www.salesforce.com/news/stories/agentforce-customer-success-stories/" target="_blank" rel="noopener">Ver estudio de caso ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- Impact (Métricas) -->
+<section id="impact" class="alt-light-section">
+  <h2 class="section-title reveal">El impacto que buscamos juntos</h2>
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <div class="stat-number-wrapper">
+        <span class="stat-number" data-count="22">0</span>
+        <span class="stat-suffix">%</span>
+      </div>
+      <p>Más retención de clientes con Agentforce</p>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-number-wrapper">
+        <span class="stat-number" data-count="30">0</span>
+        <span class="stat-suffix">%</span>
+      </div>
+      <p>Menos tiempo de resolución con Service Cloud + IA</p>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-number-wrapper">
+        <span class="stat-number" data-count="360">0</span>
+        <span class="stat-suffix">°</span>
+      </div>
+      <p>Visión integral del cliente en una sola plataforma</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section id="cta" class="light-section">
+  <div class="cta-box reveal">
+    <h2>¿Conversamos sobre cómo aplicarlo en Farmacias SIMAN?</h2>
+    <button class="cta-button" id="ctaButton">Conversemos</button>
+  </div>
+</section>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">×</button>
+    <h3>¡Gracias por tu tiempo!</h3>
+    <p>Coordinemos el siguiente paso para definir la hoja de ruta estratégica junto al equipo de Farmacias SIMAN.</p>
+    <button class="cta-button" onclick="document.getElementById('modalOverlay').classList.remove('active')" style="padding: 0.8rem 2rem; font-size: 1rem;">Cerrar</button>
+  </div>
+</div>
+
+<!-- Librerías GSAP + ScrollTrigger via CDN -->
+<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Barra de progreso del scroll en el Navbar
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('navProgress').style.width = scrolled + '%';
+    });
+
+    // Menú Hamburguesa Móvil
+    const burger = document.getElementById('navBurger');
+    const navLinks = document.getElementById('navLinks');
+    burger.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    // Cierre de menú al hacer clic en un enlace
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => navLinks.classList.remove('active'));
+    });
+
+    // Revelar elementos en Scroll con GSAP ScrollTrigger
+    gsap.utils.toArray('.reveal').forEach((elem) => {
+      gsap.fromTo(elem, 
+        { opacity: 0, y: 30 }, 
+        { 
+          opacity: 1, 
+          y: 0, 
+          duration: 0.8, 
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: elem,
+            start: 'top 85%',
+            toggleActions: 'play none none none'
+          }
+        }
+      );
+    });
+
+    // Animación de Barras de Progreso en "Struggle"
+    gsap.utils.toArray('.bar-fill').forEach((bar) => {
+      const targetWidth = bar.getAttribute('data-width');
+      ScrollTrigger.create({
+        trigger: bar,
+        start: 'top 85%',
+        onEnter: () => {
+          bar.style.width = targetWidth;
+        }
+      });
+    });
+
+    // Animación Count-Up para Estadísticas en "Impact"
+    gsap.utils.toArray('.stat-number').forEach((stat) => {
+      const targetCount = parseInt(stat.getAttribute('data-count'), 10);
+      ScrollTrigger.create({
+        trigger: stat,
+        start: 'top 85%',
+        onEnter: () => {
+          gsap.to(stat, {
+            innerText: targetCount,
+            duration: 2,
+            snap: { innerText: 1 },
+            ease: 'power1.out'
+          });
+        }
+      });
+    });
+
+    // Modal CTA
+    const ctaBtn = document.getElementById('ctaButton');
+    const modal = document.getElementById('modalOverlay');
+    const modalClose = document.getElementById('modalClose');
+
+    ctaBtn.addEventListener('click', () => modal.classList.add('active'));
+    modalClose.addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+  });
+</script>
+</body>
+</html>
